@@ -1,0 +1,719 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   style.css — B1-Taal Checker
+   Thema: donker navy/zwart met elektrisch blauw accent
+   Geen externe libraries — alles vanilla CSS
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── CSS CUSTOM PROPERTIES (design tokens) ───────────────────────────────── */
+:root {
+  /* Kleuren */
+  --bg-deep:        #0b1120;   /* diepste achtergrondlaag */
+  --bg-surface:     #111827;   /* kaart-achtergrond */
+  --bg-elevated:    #1a2235;   /* hover-staat voor kaarten */
+  --border:         #1f2d45;   /* subtiele rand */
+  --text-primary:   #f0f4ff;   /* hoofdtekst */
+  --text-secondary: #8899b8;   /* subtekst / labels */
+  --text-muted:     #4a5a78;   /* placeholders */
+
+  --accent:         #3b82f6;   /* elektrisch blauw */
+  --accent-glow:    rgba(59, 130, 246, 0.35);
+  --accent-hover:   #60a5fa;
+
+  /* Status-kleuren */
+  --green:          #22c55e;
+  --green-bg:       rgba(34, 197, 94, 0.12);
+  --orange:         #f97316;
+  --orange-bg:      rgba(249, 115, 22, 0.12);
+  --red:            #ef4444;
+  --red-bg:         rgba(239, 68, 68, 0.12);
+
+  /* Markeer-kleuren voor tekst */
+  --mark-long:      rgba(249, 115, 22, 0.18);   /* lang zin — oranje */
+  --mark-too-long:  rgba(239, 68, 68, 0.22);    /* te lang zin — rood */
+  --mark-difficult: rgba(59, 130, 246, 0.25);   /* moeilijk woord — blauw */
+
+  --mark-long-border:     #f97316;
+  --mark-too-long-border: #ef4444;
+  --mark-difficult-text:  #93c5fd;
+
+  /* Typografie */
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --radius:  12px;
+  --radius-sm: 6px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.55);
+
+  /* Animatie-tijden */
+  --transition: 200ms ease;
+}
+
+/* ─── RESET & BASE ─────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── CANVAS ACHTERGROND ───────────────────────────────────────────────────── */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;          /* achterste laag */
+  pointer-events: none; /* klikken gaan erdoorheen */
+}
+
+/* ─── LAYOUT ───────────────────────────────────────────────────────────────── */
+.container {
+  position: relative;
+  z-index: 1;          /* boven het canvas */
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ─── HEADER ───────────────────────────────────────────────────────────────── */
+.site-header {
+  position: relative;
+  z-index: 1;
+  padding: 48px 0 32px;
+  text-align: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.logo-b1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--accent-glow);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 2px 12px;
+  letter-spacing: -0.5px;
+  /* Subtiele gloed rondom het label */
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.logo-text {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
+}
+
+.tagline {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ─── KAARTEN ──────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+  /* Lift-effect bij hover — subtiele interactiviteit */
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-subtitle {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* ─── INPUT SECTIE ─────────────────────────────────────────────────────────── */
+.input-section {
+  margin-bottom: 24px;
+}
+
+.input-card {
+  padding: 28px;
+}
+
+.input-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.input-label {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Demo-knop: transparant, met rand */
+.btn-demo {
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.btn-demo:hover {
+  color: var(--accent-hover);
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+/* Textarea */
+.text-area {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  padding: 16px;
+  resize: vertical;
+  min-height: 180px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+
+.text-area::placeholder {
+  color: var(--text-muted);
+}
+
+.text-area:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Footer van het inputveld */
+.input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.char-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ─── ANALYSE-KNOP ─────────────────────────────────────────────────────────── */
+.btn-primary {
+  position: relative;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 28px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  /* Glow-effect bij hover */
+  box-shadow: 0 0 20px var(--accent-glow), 0 4px 12px rgba(0,0,0,0.3);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Pulse-ring die zichtbaar is tijdens het laden */
+.btn-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Klasse die JS toevoegt: laat de pulse-ring animeren */
+.btn-primary.analyzing .btn-pulse {
+  animation: pulse-ring 1s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+  0%   { opacity: 0.6; transform: scale(0.9); }
+  100% { opacity: 0;   transform: scale(1.2); }
+}
+
+/* ─── FOUTMELDING ──────────────────────────────────────────────────────────── */
+.error-msg {
+  background: var(--red-bg);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  color: #fca5a5;
+  font-size: 0.9rem;
+  margin-bottom: 24px;
+  animation: fade-in 300ms ease;
+}
+
+/* ─── RESULTATEN SECTIE ────────────────────────────────────────────────────── */
+.results-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 60px;
+}
+
+/* ─── SCORE KAART + GAUGE ──────────────────────────────────────────────────── */
+.score-card {
+  /* iets meer padding voor de visuele impact van de gauge */
+}
+
+.score-layout {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+
+/* SVG-cirkel container */
+.gauge-wrapper {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  flex-shrink: 0;
+}
+
+.gauge-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Achtergrond-ring */
+.gauge-bg {
+  stroke: var(--border);
+}
+
+/* Voortgangs-boog — kleur en offset worden door JS geanimeerd */
+.gauge-arc {
+  stroke: var(--accent);
+  /* stroke-dasharray en -dashoffset worden dynamisch gezet door JS */
+  transition: stroke var(--transition);
+}
+
+/* Getal in het midden */
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0;
+}
+
+.gauge-number {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-primary);
+  transition: color 400ms ease;
+}
+
+.gauge-max {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Niveau-badge */
+.score-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.level-badge {
+  display: inline-block;
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 6px 18px;
+  border-radius: 100px;
+  margin-bottom: 14px;
+  border: 1.5px solid transparent;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+/* Drie kleurtoestand-klassen die JS wisselt */
+.level-badge.green {
+  background: var(--green-bg);
+  color: var(--green);
+  border-color: rgba(34, 197, 94, 0.4);
+}
+.level-badge.orange {
+  background: var(--orange-bg);
+  color: var(--orange);
+  border-color: rgba(249, 115, 22, 0.4);
+}
+.level-badge.red {
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.score-explanation {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* ─── STATISTIEKEN GRID ────────────────────────────────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 16px;
+  gap: 6px;
+}
+
+.stat-icon {
+  font-size: 1.4rem;
+  margin-bottom: 4px;
+}
+
+.stat-number {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  /* Zorgt ervoor dat de count-up animatie niet layout-verschuivingen veroorzaakt */
+  min-width: 60px;
+  display: block;
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ─── GEMARKEERDE TEKST ────────────────────────────────────────────────────── */
+.marked-text-card {
+  /* iets meer padding voor leesbaarheid */
+  padding: 28px;
+}
+
+/* Legenda */
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legend-long     { background: var(--orange); opacity: 0.7; }
+.legend-too-long { background: var(--red); opacity: 0.7; }
+.legend-difficult { background: var(--accent); opacity: 0.7; }
+
+/* Container voor de gemarkeerde zinnen */
+.marked-text {
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--text-primary);
+}
+
+/* Eén zin-span — JS voegt deze toe met stagger-animatie */
+.sentence-span {
+  display: inline;
+  opacity: 0;
+  /* Animatie wordt getriggerd door JS via .visible-klasse */
+  transition: opacity 300ms ease;
+}
+
+.sentence-span.visible {
+  opacity: 1;
+}
+
+/* Ruimte na elke zin wordt door JS toegevoegd via insertAdjacentText */
+
+/* Lange zin (16-20 woorden): oranje onderstreping + lichte achtergrond */
+.sentence-span.long-sentence {
+  background: var(--mark-long);
+  border-bottom: 2px solid var(--mark-long-border);
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+/* Te lange zin (>20 woorden): rood */
+.sentence-span.too-long-sentence {
+  background: var(--mark-too-long);
+  border-bottom: 2px solid var(--mark-too-long-border);
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+/* Moeilijk woord: blauw, cursief */
+.word-difficult {
+  color: var(--mark-difficult-text);
+  background: var(--mark-difficult);
+  border-radius: 3px;
+  padding: 1px 3px;
+  cursor: help;
+  font-style: italic;
+  /* Subtiele animatie bij hover */
+  transition: background var(--transition);
+}
+
+.word-difficult:hover {
+  background: rgba(59, 130, 246, 0.4);
+}
+
+/* ─── TOOLTIP ──────────────────────────────────────────────────────────────── */
+.tooltip {
+  position: fixed;  /* fixed zodat hij niet mee-scrollt */
+  z-index: 100;
+  background: #1e2d4a;
+  color: var(--text-primary);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  font-family: var(--font);
+  max-width: 240px;
+  pointer-events: none;  /* Tooltip mag klikken niet blokkeren */
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 150ms ease, transform 150ms ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+}
+
+/* JS voegt .visible toe om de tooltip te tonen */
+.tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── TIPS LIJST ───────────────────────────────────────────────────────────── */
+.tips-card .card-title {
+  margin-bottom: 14px;
+}
+
+.tips-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tips-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  animation: slide-in 300ms ease both;
+}
+
+/* Nummering voor elke tip */
+.tips-list li::before {
+  content: attr(data-index);
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* ─── FOOTER ───────────────────────────────────────────────────────────────── */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+}
+
+.site-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
+/* ─── ANIMATIES ────────────────────────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── RESPONSIVE ───────────────────────────────────────────────────────────── */
+
+/* Tablet: 2-koloms statistieken */
+@media (max-width: 700px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .score-layout {
+    justify-content: center;
+  }
+
+  .score-info {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .logo-b1   { font-size: 1.8rem; }
+  .logo-text { font-size: 1.6rem; }
+}
+
+/* Mobiel: 1-koloms statistieken */
+@media (max-width: 480px) {
+  .container { padding: 0 14px; }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card { padding: 18px; }
+
+  .input-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-primary {
+    width: 100%;
+    text-align: center;
+  }
+
+  .legend {
+    gap: 10px;
+  }
+
+  .gauge-wrapper {
+    width: 130px;
+    height: 130px;
+  }
+
+  .gauge-number {
+    font-size: 2rem;
+  }
+
+  .site-header {
+    padding: 28px 0 20px;
+  }
+}
+
+/* Verminder beweging voor gebruikers die dat prefereren */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  #bg-canvas {
+    display: none;
+  }
+}

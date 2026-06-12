@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B1-Taal Checker — Controleer de leesbaarheid van Nederlandse tekst</title>
+  <meta name="description" content="Plak een Nederlandse tekst en ontdek direct of die B1-leesbaar is. Gratis tool voor overheden, bedrijven en schrijvers." />
+
+  <!-- Google Font: Inter voor clean, moderne uitstraling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CANVAS: de geanimeerde particle-achtergrond
+       Zit achter alle andere content (z-index: 0)
+  ══════════════════════════════════════════════════════════ -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ═══════════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="container">
+      <div class="logo">
+        <span class="logo-b1">B1</span>
+        <span class="logo-text">Taal Checker</span>
+      </div>
+      <p class="tagline">Controleer of jouw tekst begrijpelijk is voor alle Nederlanders</p>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════════════ -->
+  <main class="container">
+
+    <!-- INPUT SECTIE -->
+    <section class="input-section" aria-label="Tekst invoeren">
+      <div class="input-card card">
+
+        <div class="input-header">
+          <label for="text-input" class="input-label">
+            Plak hier jouw tekst
+          </label>
+          <!-- Demo-knop: vult de textarea met een stuk formele overheidstekst -->
+          <button id="demo-btn" class="btn-demo" type="button">
+            Probeer voorbeeld
+          </button>
+        </div>
+
+        <textarea
+          id="text-input"
+          class="text-area"
+          placeholder="Plak hier een stuk tekst — bijv. een brief, beleidsnotitie of webpagina-tekst. De tool analyseert zinslengtes, moeilijke woorden en geeft een B1-leesbaarheidscore."
+          rows="10"
+          spellcheck="false"
+          aria-describedby="char-count"
+        ></textarea>
+
+        <div class="input-footer">
+          <!-- Live karakter-teller zodat de gebruiker weet hoe groot de tekst is -->
+          <span id="char-count" class="char-count" aria-live="polite">0 tekens</span>
+
+          <button id="analyze-btn" class="btn-primary" type="button">
+            <span class="btn-text">Analyseer tekst</span>
+            <!-- Pulse-ring die zichtbaar wordt tijdens het analyseren -->
+            <span class="btn-pulse" aria-hidden="true"></span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FOUTMELDING (verborgen totdat er een fout is) -->
+    <div id="error-msg" class="error-msg" role="alert" aria-live="assertive" hidden>
+      <span id="error-text"></span>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         RESULTATEN SECTIE
+         Verborgen totdat de analyse klaar is
+    ─────────────────────────────────────────────────────── -->
+    <section id="results-section" class="results-section" hidden aria-label="Analyseresultaten">
+
+      <!-- SCORE KAART: circulaire gauge + niveau-label -->
+      <div class="score-card card" aria-label="Leesbaarheidscore">
+        <h2 class="card-title">Leesbaarheidscore</h2>
+
+        <div class="score-layout">
+          <!-- SVG-cirkel als gauge; JS animeert de stroke-dashoffset -->
+          <div class="gauge-wrapper" role="img" aria-label="Score gauge">
+            <svg class="gauge-svg" viewBox="0 0 200 200" aria-hidden="true">
+              <!-- Achtergrond-cirkel (altijd zichtbaar) -->
+              <circle
+                class="gauge-bg"
+                cx="100" cy="100" r="80"
+                fill="none"
+                stroke-width="14"
+              />
+              <!-- Voortgangs-cirkel; stroke-dashoffset wordt door JS geanimeerd -->
+              <circle
+                id="gauge-arc"
+                class="gauge-arc"
+                cx="100" cy="100" r="80"
+                fill="none"
+                stroke-width="14"
+                stroke-linecap="round"
+                transform="rotate(-90 100 100)"
+              />
+            </svg>
+            <!-- Getal in het midden van de cirkel -->
+            <div class="gauge-center">
+              <span id="gauge-score" class="gauge-number" aria-live="polite">0</span>
+              <span class="gauge-max">/100</span>
+            </div>
+          </div>
+
+          <!-- Niveau-label en beschrijving rechts van de gauge -->
+          <div class="score-info">
+            <div id="level-badge" class="level-badge">—</div>
+            <p class="score-explanation">
+              Een score van <strong id="score-inline">0</strong>/100.
+              <span id="score-desc"></span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATISTIEKEN: 4 cards die optellen met count-up animatie -->
+      <div class="stats-grid" role="list" aria-label="Tekststatistieken">
+
+        <div class="stat-card card" role="listitem">
+          <span class="stat-icon" aria-hidden="true">📝</span>
+          <span id="stat-sentences" class="stat-number" aria-label="Aantal zinnen">0</span>
+          <span class="stat-label">zinnen</span>
+        </div>
+
+        <div class="stat-card card" role="listitem">
+          <span class="stat-icon" aria-hidden="true">📏</span>
+          <span id="stat-avg-length" class="stat-number" aria-label="Gemiddelde zinslengte">0</span>
+          <span class="stat-label">gem. woorden/zin</span>
+        </div>
+
+        <div class="stat-card card" role="listitem">
+          <span class="stat-icon" aria-hidden="true">🔤</span>
+          <span id="stat-difficult" class="stat-number" aria-label="Percentage moeilijke woorden">0</span>
+          <span class="stat-label">% moeilijke woorden</span>
+        </div>
+
+        <div class="stat-card card" role="listitem">
+          <span class="stat-icon" aria-hidden="true">📊</span>
+          <span id="stat-longest" class="stat-number" aria-label="Langste zin in woorden">0</span>
+          <span class="stat-label">woorden in langste zin</span>
+        </div>
+
+      </div>
+
+      <!-- GEMARKEERDE TEKST: zinnen met highlights en tooltips -->
+      <div class="marked-text-card card">
+        <h2 class="card-title">
+          Jouw tekst — met markeringen
+          <span class="card-subtitle">Hover over gemarkeerde woorden voor uitleg</span>
+        </h2>
+
+        <!-- Legenda: legt de kleurcodes uit -->
+        <div class="legend" aria-label="Legenda markeringen">
+          <span class="legend-item">
+            <span class="legend-dot legend-long" aria-hidden="true"></span>
+            Lang (16–20 woorden)
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot legend-too-long" aria-hidden="true"></span>
+            Te lang (&gt;20 woorden)
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot legend-difficult" aria-hidden="true"></span>
+            Moeilijk woord
+          </span>
+        </div>
+
+        <!-- JS vult dit element met zinnen + highlights -->
+        <div id="marked-text" class="marked-text" aria-label="Geanalyseerde tekst"></div>
+      </div>
+
+      <!-- TIPS: concrete verbeterpunten -->
+      <div class="tips-card card">
+        <h2 class="card-title">💡 Verbeterpunten</h2>
+        <!-- JS vult dit element met tip-items -->
+        <ul id="tips-list" class="tips-list"></ul>
+      </div>
+
+    </section><!-- /results-section -->
+
+  </main>
+
+  <!-- TOOLTIP: één globale tooltip die JS verplaatst naar het gehovered woord -->
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        B1-Taal Checker — gemaakt als portfolio-project.
+        Gebaseerd op richtlijnen van
+        <a href="https://www.communicatierijk.nl/vakkennis/rijkswebsites/aanbevolen-standaarden/taalniveau-b1" target="_blank" rel="noopener noreferrer">
+          Communicatierijk
+        </a>.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts: analyzer.js eerst (geen DOM-afhankelijkheden), dan ui.js -->
+  <script src="js/analyzer.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
